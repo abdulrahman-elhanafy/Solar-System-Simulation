@@ -1,8 +1,7 @@
 name: Feature
- description: Propose a project feature or implementation task.
- title: "[Feature] "
- labels: ["Enhancement"]
- body:
+description: Propose a project feature or implementation task.
+title: "[Feature] "
+body:
   - type: textarea
     id: summary
     attributes:
@@ -31,7 +30,7 @@ name: Feature
     id: deadline
     attributes:
       label: Deadline
-      description: Enter the agreed date; avoid guessing dates.
+      description: Enter the date agreed by the team.
   - type: textarea
     id: acceptance
     attributes:
