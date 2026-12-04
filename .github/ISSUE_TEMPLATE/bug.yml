@@ -1,0 +1,44 @@
+name: Bug report
+ description: Report a reproducible problem.
+ title: "[Bug] "
+ labels: ["Bug"]
+ body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Include the module and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Assigned member
+      placeholder: "Member 1–10 (add GitHub username when known)"
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - High
+        - Medium
+        - Low
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: Deadline
+      description: Enter the agreed date.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Fix acceptance criteria
+    validations:
+      required: true
