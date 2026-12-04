@@ -1,8 +1,7 @@
 name: Bug report
- description: Report a reproducible problem.
- title: "[Bug] "
- labels: ["Bug"]
- body:
+description: Report a reproducible problem.
+title: "[Bug] "
+body:
   - type: textarea
     id: summary
     attributes:
@@ -35,7 +34,7 @@ name: Bug report
     id: deadline
     attributes:
       label: Deadline
-      description: Enter the agreed date.
+      description: Enter the date agreed by the team.
   - type: textarea
     id: acceptance
     attributes:
