@@ -34,12 +34,17 @@ def run() -> None:
                     running = False
 
             screen.fill((10, 14, 30))
-            for name, orbit_radius, planet_radius, planet_color in PLANETS:
+            for index, (name, orbit_radius, planet_radius, planet_color) in enumerate(PLANETS):
                 pygame.draw.circle(screen, (48, 58, 82), center, orbit_radius, 1)
-                angle = PLANETS.index((name, orbit_radius, planet_radius, planet_color)) * 0.72
+                angle = index * 0.72
                 x = center[0] + math.cos(angle) * orbit_radius
                 y = center[1] + math.sin(angle) * orbit_radius
-                pygame.draw.circle(screen, planet_color, (round(x), round(y)), planet_radius)
+                pygame.draw.circle(
+                    screen,
+                    planet_color,
+                    (round(x), round(y)),
+                    planet_radius,
+                )
                 label = label_font.render(name, True, (205, 210, 225))
                 screen.blit(label, (round(x) + planet_radius + 4, round(y) - 8))
 
