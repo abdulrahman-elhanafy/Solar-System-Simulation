@@ -2,7 +2,9 @@
 
 from random import Random
 
-from ursina import Entity, Mesh, PointLight, color, lit_with_shadows_shader, scene
+from ursina import Entity, Mesh, color, scene
+from ursina.lights import PointLight
+from ursina.shaders import lit_with_shadows_shader
 
 
 PLANET_COLORS = {
