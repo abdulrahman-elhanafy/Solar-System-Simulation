@@ -2,19 +2,14 @@ import math
 import random
 import pygame
 
-from planet_information import PLANETS_DATA
-
-pygame.init()
+from Data.planet_information import PLANETS_DATA
 
 WIDTH, HEIGHT = 1280, 800
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("3D Solar System")
-clock = pygame.time.Clock()
-
-TITLE_FONT = pygame.font.SysFont("Arial", 27, bold=True)
-FONT = pygame.font.SysFont("Arial", 18)
-SMALL_FONT = pygame.font.SysFont("Arial", 14)
-INFO_FONT = pygame.font.SysFont("Arial", 16)
+screen = None
+TITLE_FONT = None
+FONT = None
+SMALL_FONT = None
+INFO_FONT = None
 
 BACKGROUND = (3, 5, 18)
 WHITE = (235, 240, 255)
@@ -36,17 +31,7 @@ for planet in PLANETS:
     if planet[0] not in PLANETS_DATA:
         raise ValueError(f"Missing information for {planet[0]} in PLANETS_DATA")
 
-random.seed(12)
-stars = [
-    (
-        random.randrange(WIDTH),
-        random.randrange(HEIGHT),
-        random.choice((1, 1, 1, 2)),
-        random.randint(90, 220),
-        random.random() * math.tau,
-    )
-    for _ in range(300)
-]
+stars = []
 
 yaw, pitch, zoom = 0.0, 0.30, 1.0
 elapsed = 0.0
@@ -343,165 +328,211 @@ def draw_controls_panel():
     for index, line in enumerate(controls):
         draw_text(line, WIDTH - 308, 28 + index * 21, (195, 207, 230))
 
-running = True
+def run() -> None:
+    global screen, TITLE_FONT, FONT, SMALL_FONT, INFO_FONT, stars
+    global yaw, pitch, zoom, elapsed, speed, paused, dragging
+    global show_labels, show_info, selected_planet, reset_active, saved_camera
 
-while running:
-    dt = clock.tick(60) / 1000.0
+    try:
+        pygame.init()
+        screen = pygame.display.set_mode((WIDTH, HEIGHT))
+        pygame.display.set_caption("3D Solar System")
+        clock = pygame.time.Clock()
 
-    if not paused:
-        elapsed += dt * speed
+        TITLE_FONT = pygame.font.SysFont("Arial", 27, bold=True)
+        FONT = pygame.font.SysFont("Arial", 18)
+        SMALL_FONT = pygame.font.SysFont("Arial", 14)
+        INFO_FONT = pygame.font.SysFont("Arial", 16)
 
-    planet_positions = get_planet_positions()
+        random.seed(12)
+        stars = [
+            (
+                random.randrange(WIDTH),
+                random.randrange(HEIGHT),
+                random.choice((1, 1, 1, 2)),
+                random.randint(90, 220),
+                random.random() * math.tau,
+            )
+            for _ in range(300)
+        ]
 
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
+        yaw, pitch, zoom = 0.0, 0.30, 1.0
+        elapsed = 0.0
+        speed = 1.0
+        paused = False
+        dragging = False
+        show_labels = True
+        show_info = True
+        selected_planet = None
+        reset_active = False
+        saved_camera = None
 
-        elif event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_ESCAPE:
+    running = True
+
+    while running:
+        dt = clock.tick(60) / 1000.0
+
+        if not paused:
+            elapsed += dt * speed
+
+        planet_positions = get_planet_positions()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
                 running = False
-            elif event.key == pygame.K_SPACE:
-                paused = not paused
-            elif event.key == pygame.K_UP:
-                speed = min(8.0, speed + 0.25)
-            elif event.key == pygame.K_DOWN:
-                speed = max(0.0, speed - 0.25)
-            elif event.key in (pygame.K_EQUALS, pygame.K_PLUS, pygame.K_KP_PLUS):
-                zoom = min(1.8, zoom + 0.1)
-            elif event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
-                zoom = max(0.55, zoom - 0.1)
-            elif event.key == pygame.K_l:
-                show_labels = not show_labels
-            elif event.key == pygame.K_i:
-                show_info = not show_info
-            elif event.key == pygame.K_r:
-                print("R KEY PRESSED")
 
-                if not reset_active:
-                    saved_camera = (yaw, pitch, zoom)
-                    yaw, pitch, zoom = 0.0, 0.30, 1.0
-                    reset_active = True
-                    print("CAMERA RESET")
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+                elif event.key == pygame.K_SPACE:
+                    paused = not paused
+                elif event.key == pygame.K_UP:
+                    speed = min(8.0, speed + 0.25)
+                elif event.key == pygame.K_DOWN:
+                    speed = max(0.0, speed - 0.25)
+                elif event.key in (pygame.K_EQUALS, pygame.K_PLUS, pygame.K_KP_PLUS):
+                    zoom = min(1.8, zoom + 0.1)
+                elif event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
+                    zoom = max(0.55, zoom - 0.1)
+                elif event.key == pygame.K_l:
+                    show_labels = not show_labels
+                elif event.key == pygame.K_i:
+                    show_info = not show_info
+                elif event.key == pygame.K_r:
+                    print("R KEY PRESSED")
 
-                else:
-                    yaw, pitch, zoom = saved_camera
-                    reset_active = False
-                    saved_camera = None
-                    print("CAMERA RESTORED")
+                    if not reset_active:
+                        saved_camera = (yaw, pitch, zoom)
+                        yaw, pitch, zoom = 0.0, 0.30, 1.0
+                        reset_active = True
+                        print("CAMERA RESET")
 
-        elif event.type == pygame.MOUSEBUTTONDOWN:
+                    else:
+                        yaw, pitch, zoom = saved_camera
+                        reset_active = False
+                        saved_camera = None
+                        print("CAMERA RESTORED")
 
-            if event.button == 1:
+            elif event.type == pygame.MOUSEBUTTONDOWN:
 
-                close_rect = pygame.Rect(377, 115, 26, 26)
+                if event.button == 1:
 
-                if selected_planet and show_info and close_rect.collidepoint(event.pos):
-                    selected_planet = None
+                    close_rect = pygame.Rect(377, 115, 26, 26)
 
-                else:
-                    clicked = find_clicked_planet(
-                        event.pos,
-                        planet_positions
-                    )
+                    if selected_planet and show_info and close_rect.collidepoint(event.pos):
+                        selected_planet = None
 
-                    if clicked:
-                        selected_planet = clicked
-                        print("Selected:", clicked)
+                    else:
+                        clicked = find_clicked_planet(
+                            event.pos,
+                            planet_positions
+                        )
 
-                dragging = True
+                        if clicked:
+                            selected_planet = clicked
+                            print("Selected:", clicked)
 
-            elif event.button == 4:
-                zoom = min(1.8, zoom + 0.08)
+                    dragging = True
 
-            elif event.button == 5:
-                zoom = max(0.55, zoom - 0.08)
+                elif event.button == 4:
+                    zoom = min(1.8, zoom + 0.08)
 
-        elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-            dragging = False
+                elif event.button == 5:
+                    zoom = max(0.55, zoom - 0.08)
 
-        elif event.type == pygame.MOUSEMOTION and dragging:
-            yaw += event.rel[0] * 0.006
-            pitch = max(-0.65, min(1.0, pitch + event.rel[1] * 0.004))
+            elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+                dragging = False
 
-    screen.fill(BACKGROUND)
+            elif event.type == pygame.MOUSEMOTION and dragging:
+                yaw += event.rel[0] * 0.006
+                pitch = max(-0.65, min(1.0, pitch + event.rel[1] * 0.004))
 
-    for x, y, radius, brightness, phase in stars:
-        value = int(brightness * (0.72 + 0.28 * math.sin(elapsed * 1.8 + phase)))
-        pygame.draw.circle(
-            screen,
-            (value, value, min(255, value + 20)),
-            (x, y),
-            radius
-        )
+        screen.fill(BACKGROUND)
 
-    for planet in PLANETS:
-        draw_orbit(planet[1])
-
-    draw_sun(elapsed)
-
-    planet_positions = get_planet_positions()
-
-    for item in planet_positions:
-        name = item["name"]
-        x, y = item["x"], item["y"]
-        radius = item["radius"]
-        rgb = item["color"]
-
-        if name == "Saturn":
-            ring_w = max(5, int(radius * 2.15))
-            ring_h = max(3, int(radius * 0.72))
-            ring_rect = pygame.Rect(0, 0, ring_w * 2, ring_h * 2)
-            ring_rect.center = (x, y)
-            pygame.draw.ellipse(screen, (125, 111, 82), ring_rect, 2)
-            pygame.draw.ellipse(
-                screen, (184, 163, 119),
-                ring_rect.inflate(-max(4, radius // 2), -max(2, radius // 4)),
-                1
+        for x, y, radius, brightness, phase in stars:
+            value = int(brightness * (0.72 + 0.28 * math.sin(elapsed * 1.8 + phase)))
+            pygame.draw.circle(
+                screen,
+                (value, value, min(255, value + 20)),
+                (x, y),
+                radius
             )
 
-        draw_sphere(x, y, radius, rgb)
+        for planet in PLANETS:
+            draw_orbit(planet[1])
 
-        planet_index = next(i for i, p in enumerate(PLANETS) if p[0] == name)
-        rotation_phase = elapsed * (1.5 + planet_index * 0.18)
-        draw_rotation_marker(x, y, radius, rotation_phase)
+        draw_sun(elapsed)
 
-        if name == "Earth":
-            moon_angle = elapsed * 2.4
-            moon_x = item["world_x"] + math.cos(moon_angle) * 18
-            moon_z = item["world_z"] + math.sin(moon_angle) * 18
-            moon = project(moon_x, 0, moon_z)
+        planet_positions = get_planet_positions()
 
-            if moon:
-                mx, my, moon_factor = moon
-                pygame.draw.circle(
-                    screen, (180, 188, 205), (mx, my),
-                    max(2, int(3 * moon_factor))
+        for item in planet_positions:
+            name = item["name"]
+            x, y = item["x"], item["y"]
+            radius = item["radius"]
+            rgb = item["color"]
+
+            if name == "Saturn":
+                ring_w = max(5, int(radius * 2.15))
+                ring_h = max(3, int(radius * 0.72))
+                ring_rect = pygame.Rect(0, 0, ring_w * 2, ring_h * 2)
+                ring_rect.center = (x, y)
+                pygame.draw.ellipse(screen, (125, 111, 82), ring_rect, 2)
+                pygame.draw.ellipse(
+                    screen, (184, 163, 119),
+                    ring_rect.inflate(-max(4, radius // 2), -max(2, radius // 4)),
+                    1
                 )
 
-        if selected_planet == name:
-            pygame.draw.circle(screen, WHITE, (x, y), radius + 5, 1)
+            draw_sphere(x, y, radius, rgb)
+
+            planet_index = next(i for i, p in enumerate(PLANETS) if p[0] == name)
+            rotation_phase = elapsed * (1.5 + planet_index * 0.18)
+            draw_rotation_marker(x, y, radius, rotation_phase)
+
+            if name == "Earth":
+                moon_angle = elapsed * 2.4
+                moon_x = item["world_x"] + math.cos(moon_angle) * 18
+                moon_z = item["world_z"] + math.sin(moon_angle) * 18
+                moon = project(moon_x, 0, moon_z)
+
+                if moon:
+                    mx, my, moon_factor = moon
+                    pygame.draw.circle(
+                        screen, (180, 188, 205), (mx, my),
+                        max(2, int(3 * moon_factor))
+                    )
+
+            if selected_planet == name:
+                pygame.draw.circle(screen, WHITE, (x, y), radius + 5, 1)
 
 
-    if show_labels:
-        draw_planet_labels(planet_positions)
+        if show_labels:
+            draw_planet_labels(planet_positions)
 
-    screen.blit(TITLE_FONT.render("3D SOLAR SYSTEM", True, WHITE), (24, 20))
-    status = "PAUSED" if paused else "RUNNING"
-    draw_text(f"Simulation: {status}    Speed: {speed:.2f}x",
-              27, 57, (160, 190, 230), FONT)
-    draw_text("Click a planet to see its information",
-              27, 80, (130, 150, 185), SMALL_FONT)
-    if reset_active:
-        draw_text("DEFAULT CAMERA  |  Press R to restore previous view",
-                  27, 101, (115, 210, 180), SMALL_FONT)
+        screen.blit(TITLE_FONT.render("3D SOLAR SYSTEM", True, WHITE), (24, 20))
+        status = "PAUSED" if paused else "RUNNING"
+        draw_text(f"Simulation: {status}    Speed: {speed:.2f}x",
+                  27, 57, (160, 190, 230), FONT)
+        draw_text("Click a planet to see its information",
+                  27, 80, (130, 150, 185), SMALL_FONT)
+        if reset_active:
+            draw_text("DEFAULT CAMERA  |  Press R to restore previous view",
+                      27, 101, (115, 210, 180), SMALL_FONT)
 
-    draw_controls_panel()
-    draw_planet_info(selected_planet)
+        draw_controls_panel()
+        draw_planet_info(selected_planet)
 
-    draw_text("Planet sizes and distances are stylized, not to scale.",
-              24, HEIGHT - 27, (105, 125, 160))
+        draw_text("Planet sizes and distances are stylized, not to scale.",
+                  24, HEIGHT - 27, (105, 125, 160))
 
-    pygame.display.flip()
+        pygame.display.flip()
 
-pygame.quit()
+
+    finally:
+        pygame.quit()
+
+
+if __name__ == "__main__":
+    run()
+
 
