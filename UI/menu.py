@@ -1,8 +1,8 @@
-"""Simple launcher menu contract shared by the two simulation modes."""
+"""Simple launcher menu for the two solar system simulations."""
 
 
 def run_menu() -> None:
-    """Choose a simulation mode and return when that mode exits."""
+    """Choose a simulation and return to the menu when it exits."""
     while True:
         print("\nSolar System Simulation")
         print("1. Open 2D simulation")
@@ -13,11 +13,15 @@ def run_menu() -> None:
         if choice == "1":
             from importlib import import_module
 
-            import_module("2D.scene").run()
+            import_module("2D.animation_2d").run()
         elif choice == "2":
-            from importlib import import_module
+            from runpy import run_module
 
-            import_module("3D.scene").run()
+            try:
+                run_module("3D.planets_3d", run_name="__main__")
+            except SystemExit as error:
+                if error.code not in (None, 0):
+                    raise
         elif choice == "q":
             return
         else:
