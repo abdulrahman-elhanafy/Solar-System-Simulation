@@ -27,19 +27,16 @@ header_font = None
 btn_font = None
 small_font = None
 
-
 # ==========================================
 # 2. الدوال الأساسية وخوارزميات المحاضرات
 # ==========================================
 def round_(val):
     return int(round(val))
 
-
 def set_pixel(x, y, color):
     ix, iy = int(x), int(y)
     if 0 <= ix < WIDTH and 0 <= iy < HEIGHT:
         screen.set_at((ix, iy), color)
-
 
 # --- [A] خوارزمية رسم الخطوط (Simple DDA) ---
 def simple_dda(xs, ys, xe, ye, color):
@@ -68,10 +65,8 @@ def simple_dda(xs, ys, xe, ye, color):
             y += yinc
             set_pixel(round_(x), y, color)
 
-
 def draw_line_generic(p0, p1, color):
     simple_dda(p0[0], p0[1], p1[0], p1[1], color)
-
 
 # --- [B] التماثل ورسم الدائرة (Bresenham Circle) ---
 def draw_8_points(xc, yc, x, y, color):
@@ -83,7 +78,6 @@ def draw_8_points(xc, yc, x, y, color):
     set_pixel(xc - y, yc + x, color)
     set_pixel(xc - y, yc - x, color)
     set_pixel(xc + y, yc - x, color)
-
 
 def circle_bresenham(xc, yc, R, color, filled=False):
     x, y = 0, R
@@ -109,14 +103,12 @@ def circle_bresenham(xc, yc, R, color, filled=False):
             simple_dda(xc - y, yc + x, xc + y, yc + x, color)
             simple_dda(xc - y, yc - x, xc + y, yc - x, color)
 
-
 # --- [C] خوارزمية القطع الناقص (Midpoint Ellipse) ---
 def draw_4_points(xc, yc, x, y, color):
     set_pixel(xc + x, yc + y, color)
     set_pixel(xc - x, yc + y, color)
     set_pixel(xc - x, yc - y, color)
     set_pixel(xc + x, yc - y, color)
-
 
 def ellipse_midpoint(xc, yc, a, b, color):
     a2, b2 = a * a, b * b
@@ -142,7 +134,6 @@ def ellipse_midpoint(xc, yc, a, b, color):
         y -= 1
         draw_4_points(xc, yc, x, y, color)
 
-
 # --- [D] منحنيات Hermite (لزينة شاشة البداية) ---
 HERMITE_BASIS = [
     [2, 1, -2, 1],
@@ -151,19 +142,15 @@ HERMITE_BASIS = [
     [1, 0, 0, 0],
 ]
 
-
 def mat_vec_mul(M, v):
     n = len(v)
     return [sum(M[i][j] * v[j] for j in range(n)) for i in range(n)]
 
-
 def dot_product(a, b):
     return sum(ai * bi for ai, bi in zip(a, b))
 
-
 def get_hermite_coeff(x0, s0, x1, s1):
     return mat_vec_mul(HERMITE_BASIS, [x0, s0, x1, s1])
-
 
 def draw_hermite_curve(p0, t0, p1, t1, numpoints, color):
     xcoeff = get_hermite_coeff(p0[0], t0[0], p1[0], t1[0])
@@ -180,11 +167,9 @@ def draw_hermite_curve(p0, t0, p1, t1, numpoints, color):
             draw_line_generic(prev, (x, y), color)
         prev = (x, y)
 
-
 # --- [E] تعبئة المضلعات (Convex Polygon Fill) لرسم الأزرار واللوحات ---
 def init_entries():
     return [[MAXINT, -MAXINT] for _ in range(MAXENTRIES)]
-
 
 def scan_edge(v1, v2, table):
     if v1[1] == v2[1]:
@@ -203,14 +188,12 @@ def scan_edge(v1, v2, table):
         y += 1
         x += minv
 
-
 def draw_scan_lines(table, color):
     for y in range(MAXENTRIES):
         xmin, xmax = table[y]
         if xmin <= xmax:
             for x in range(xmin, xmax + 1):
                 set_pixel(x, y, color)
-
 
 def convex_fill(polygon, color):
     table = init_entries()
@@ -219,7 +202,6 @@ def convex_fill(polygon, color):
         scan_edge(v1, v2, table)
         v1 = v2
     draw_scan_lines(table, color)
-
 
 # ==========================================
 # 3. دوال مساعدة لبناء عناصر الواجهة (UI)
@@ -261,7 +243,6 @@ def draw_cg_button(rect, text, mouse_pos, is_selected=False, custom_color=None):
     # كتابة النص في المنتصف
     txt_surf = btn_font.render(text, True, TEXT_COLOR)
     screen.blit(txt_surf, txt_surf.get_rect(center=rect.center))
-
 
 # ==========================================
 # 4. بيانات الكواكب وأزرار الشاشات
@@ -305,7 +286,6 @@ def render_start_screen(mouse_pos):
     # الأزرار
     draw_cg_button(btn_start, "START EXPLORING", mouse_pos)
     draw_cg_button(btn_exit_start, "EXIT", mouse_pos, custom_color=(185, 28, 28))
-
 
 def render_menu_screen(mouse_pos, selected_planet, selected_mode, status_msg):
     screen.fill(BG_COLOR)
@@ -360,7 +340,6 @@ def render_menu_screen(mouse_pos, selected_planet, selected_mode, status_msg):
     status_surf = small_font.render(status_msg, True, (52, 211, 153))
     screen.blit(status_surf, (60, 600))
 
-
 # ==========================================
 # 6. الحلقة الرئيسية (Main Loop)
 # ==========================================
@@ -379,19 +358,19 @@ def run_ui():
     # أزرار شاشة البداية
     btn_start = pygame.Rect(WIDTH // 2 - 130, 410, 260, 55)
     btn_exit_start = pygame.Rect(WIDTH // 2 - 130, 485, 260, 50)
-    
+
     # أزرار القائمة الرئيسية
     btn_mode_2d = pygame.Rect(620, 180, 300, 55)
     btn_mode_3d = pygame.Rect(620, 255, 300, 55)
     btn_launch = pygame.Rect(620, 360, 300, 65)
     btn_back = pygame.Rect(620, 450, 300, 50)
-    
+
     # إنشاء مستطيلات قائمة الكواكب (شبكة 3×3)
     planet_rects = []
     start_x, start_y = 60, 150
     card_w, card_h = 160, 130
     gap = 18
-    
+
     for idx in range(len(PLANETS)):
         row = idx // 3
         col = idx % 3
@@ -451,6 +430,5 @@ def run_ui():
     pygame.quit()
     return None
 
-
 if __name__ == "__main__":
-    run_ui()
+    run_ui()
