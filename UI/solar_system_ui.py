@@ -5,13 +5,11 @@ import math
 # ==========================================
 # 1. إعدادات Pygame والنافذة
 # ==========================================
-pygame.init()
 WIDTH, HEIGHT = 1000, 650
 MAXENTRIES = HEIGHT
 MAXINT = 10**9
 
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Solar System - Step 7: UI (Computer Graphics Algorithms)")
+screen = None
 
 # الألوان
 BG_COLOR = (10, 14, 26)
@@ -24,10 +22,10 @@ TEXT_COLOR = (248, 250, 252)
 SUBTEXT_COLOR = (148, 163, 184)
 
 # الخطوط
-title_font = pygame.font.SysFont("arial", 42, bold=True)
-header_font = pygame.font.SysFont("arial", 24, bold=True)
-btn_font = pygame.font.SysFont("arial", 20, bold=True)
-small_font = pygame.font.SysFont("arial", 16)
+title_font = None
+header_font = None
+btn_font = None
+small_font = None
 
 
 # ==========================================
@@ -280,30 +278,6 @@ PLANETS = [
     {"name": "Neptune", "color": (59, 130, 246), "r": 15, "ring": False},
 ]
 
-# أزرار شاشة البداية
-btn_start = pygame.Rect(WIDTH // 2 - 130, 410, 260, 55)
-btn_exit_start = pygame.Rect(WIDTH // 2 - 130, 485, 260, 50)
-
-# أزرار القائمة الرئيسية
-btn_mode_2d = pygame.Rect(620, 180, 300, 55)
-btn_mode_3d = pygame.Rect(620, 255, 300, 55)
-btn_launch = pygame.Rect(620, 360, 300, 65)
-btn_back = pygame.Rect(620, 450, 300, 50)
-
-# إنشاء مستطيلات قائمة الكواكب (شبكة 3×3)
-planet_rects = []
-start_x, start_y = 60, 150
-card_w, card_h = 160, 130
-gap = 18
-
-for idx in range(len(PLANETS)):
-    row = idx // 3
-    col = idx % 3
-    rx = start_x + col * (card_w + gap)
-    ry = start_y + row * (card_h + gap)
-    planet_rects.append(pygame.Rect(rx, ry, card_w, card_h))
-
-
 # ==========================================
 # 5. دوال رسم الشاشات
 # ==========================================
@@ -391,6 +365,40 @@ def render_menu_screen(mouse_pos, selected_planet, selected_mode, status_msg):
 # 6. الحلقة الرئيسية (Main Loop)
 # ==========================================
 def run_ui():
+    global screen, title_font, header_font, btn_font, small_font
+    global btn_start, btn_exit_start, btn_mode_2d, btn_mode_3d, btn_launch, btn_back, planet_rects
+
+    pygame.init()
+    screen = pygame.display.set_mode((WIDTH, HEIGHT))
+    pygame.display.set_caption("Solar System - Step 7: UI (Computer Graphics Algorithms)")
+    title_font = pygame.font.SysFont("arial", 42, bold=True)
+    header_font = pygame.font.SysFont("arial", 24, bold=True)
+    btn_font = pygame.font.SysFont("arial", 20, bold=True)
+    small_font = pygame.font.SysFont("arial", 16)
+
+    # أزرار شاشة البداية
+    btn_start = pygame.Rect(WIDTH // 2 - 130, 410, 260, 55)
+    btn_exit_start = pygame.Rect(WIDTH // 2 - 130, 485, 260, 50)
+    
+    # أزرار القائمة الرئيسية
+    btn_mode_2d = pygame.Rect(620, 180, 300, 55)
+    btn_mode_3d = pygame.Rect(620, 255, 300, 55)
+    btn_launch = pygame.Rect(620, 360, 300, 65)
+    btn_back = pygame.Rect(620, 450, 300, 50)
+    
+    # إنشاء مستطيلات قائمة الكواكب (شبكة 3×3)
+    planet_rects = []
+    start_x, start_y = 60, 150
+    card_w, card_h = 160, 130
+    gap = 18
+    
+    for idx in range(len(PLANETS)):
+        row = idx // 3
+        col = idx % 3
+        rx = start_x + col * (card_w + gap)
+        ry = start_y + row * (card_h + gap)
+        planet_rects.append(pygame.Rect(rx, ry, card_w, card_h))
+
     current_screen = "START"
     selected_planet = "Earth"
     selected_mode = "2D"
@@ -430,9 +438,7 @@ def run_ui():
                     elif btn_back.collidepoint(mouse_pos):
                         current_screen = "START"
                     elif btn_launch.collidepoint(mouse_pos):
-                        status_msg = f"Launching {selected_mode} Simulation focused on {selected_planet}..."
-                        print(f"[UI OUTPUT] Mode={selected_mode}, Planet={selected_planet}")
-                        # هنا يقوم زميلك رقم 1 باستدعاء دالة الـ 2D أو 3D وتمرير selected_planet لها
+                        return selected_mode, selected_planet
 
         if current_screen == "START":
             render_start_screen(mouse_pos)
@@ -443,7 +449,7 @@ def run_ui():
         clock.tick(60)
 
     pygame.quit()
-    sys.exit()
+    return None
 
 
 if __name__ == "__main__":
