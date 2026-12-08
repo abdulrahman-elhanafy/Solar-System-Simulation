@@ -343,6 +343,7 @@ def run() -> None:
         FONT = pygame.font.SysFont("Arial", 18)
         SMALL_FONT = pygame.font.SysFont("Arial", 14)
         INFO_FONT = pygame.font.SysFont("Arial", 16)
+        draw_text.__defaults__ = (MUTED, SMALL_FONT)
 
         random.seed(12)
         stars = [
